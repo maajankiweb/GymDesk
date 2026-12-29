@@ -851,9 +851,17 @@ export function LandingPage({ onStartTrial, onLogin }: LandingPageProps) {
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onLogin('owner')} className="hover:text-[#C6FF00] transition-colors">
+                  <a
+                    href="/admin"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      window.history.pushState({}, '', '/admin');
+                      window.dispatchEvent(new PopStateEvent('popstate'));
+                    }}
+                    className="hover:text-[#C6FF00] transition-colors"
+                  >
                     Super Admin Console
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>

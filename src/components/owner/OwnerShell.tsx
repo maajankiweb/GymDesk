@@ -8,6 +8,7 @@ import {
   Dumbbell,
   BarChart3,
   CreditCard,
+  QrCode,
   Settings,
   LogOut,
   Loader2,
@@ -25,6 +26,7 @@ import { FeesView } from './FeesView';
 import { CheckInDesk } from './CheckInDesk';
 import { TrainersView } from './TrainersView';
 import { WorkoutsView } from './WorkoutsView';
+import { PaymentSystemView } from './PaymentSystemView';
 import { ReportsView } from './ReportsView';
 import { SubscriptionView } from './SubscriptionView';
 import { SettingsView } from './SettingsView';
@@ -35,11 +37,12 @@ const NAV_ITEMS: Array<{ id: OwnerRoute; label: string; icon: React.ComponentTyp
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'members', label: 'Members', icon: Users },
   { id: 'fees', label: 'Fees', icon: IndianRupee },
-  { id: 'checkin', label: 'Check-in', icon: ScanLine },
+  { id: 'checkin', label: 'Check-in Desk', icon: ScanLine },
   { id: 'trainers', label: 'Trainers', icon: UserCheck },
-  { id: 'workouts', label: 'Workouts', icon: Dumbbell },
+  { id: 'workouts', label: 'Workout Plans', icon: Dumbbell },
+  { id: 'payment_system', label: 'Payment System', icon: QrCode },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
-  { id: 'subscription', label: 'Plan', icon: CreditCard },
+  { id: 'subscription', label: 'Subscription', icon: CreditCard },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -244,6 +247,9 @@ export function OwnerShell({ gym }: { gym: Gym }) {
               )}
               {route === 'workouts' && (
                 <WorkoutsView workoutPlans={workoutPlans} onRefresh={fetchAll} />
+              )}
+              {route === 'payment_system' && (
+                <PaymentSystemView gym={gym} onGymUpdated={refreshGym} />
               )}
               {route === 'reports' && (
                 <ReportsView members={members} payments={payments} />

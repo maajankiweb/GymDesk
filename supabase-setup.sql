@@ -27,8 +27,16 @@ create table if not exists public.gyms (
   gym_code text unique not null,
   logo_url text,
   plan_prices jsonb not null default '{"1 Month": 1000, "3 Months": 2700, "6 Months": 5000, "12 Months": 9000}'::jsonb,
+  upi_id text,
+  qr_code_url text,
+  payment_note text,
   created_at timestamptz not null default now()
 );
+
+-- Safe migrations for existing databases
+alter table public.gyms add column if not exists upi_id text;
+alter table public.gyms add column if not exists qr_code_url text;
+alter table public.gyms add column if not exists payment_note text;
 
 create index if not exists idx_gyms_owner_id on public.gyms(owner_id);
 create index if not exists idx_gyms_gym_code on public.gyms(upper(gym_code));
@@ -133,14 +141,17 @@ create table if not exists public.platform_settings (
 );
 
 insert into public.platform_settings (id, razorpay_link_499, razorpay_link_999)
-values (1, '', '')
-on conflict (id) do nothing;
+values (1, 'https://rzp.io/rzp/rsYW7o7', 'https://rzp.io/rzp/CRYbLUV')
+on conflict (id) do update set
+  razorpay_link_499 = excluded.razorpay_link_499,
+  razorpay_link_999 = excluded.razorpay_link_999,
+  updated_at = now();
 
 -- ============================================================
 -- 2. HELPER FUNCTIONS
 -- ============================================================
 
--- Super admin check: true when logged-in user email is admin@gymdesk.in
+-- Super admin check: true when logged-in user email is ashish@gymdesk.in
 create or replace function public.is_super_admin()
 returns boolean
 language sql
@@ -148,7 +159,7 @@ security definer
 stable
 set search_path = public
 as $$
-  select lower(coalesce(auth.jwt() ->> 'email', '')) = 'admin@gymdesk.in';
+  select lower(coalesce(auth.jwt() ->> 'email', '')) = 'ashish@gymdesk.in';
 $$;
 
 -- Helper: check if the current user owns the given gym
@@ -164,6 +175,9 @@ as $$
     where id = p_gym_id and owner_id = auth.uid()
   );
 $$;
+
+grant execute on function public.is_super_admin() to anon, authenticated;
+grant execute on function public.is_gym_owner(uuid) to anon, authenticated;
 
 -- ============================================================
 -- 3. ROW LEVEL SECURITY (RLS)
@@ -375,7 +389,10 @@ begin
       'owner_name', v_gym.owner_name,
       'phone', v_gym.phone,
       'logo_url', v_gym.logo_url,
-      'plan_prices', v_gym.plan_prices
+      'plan_prices', v_gym.plan_prices,
+      'upi_id', v_gym.upi_id,
+      'qr_code_url', v_gym.qr_code_url,
+      'payment_note', v_gym.payment_note
     ),
     'trainer', v_trainer,
     'workout_plan', v_workout_plan,

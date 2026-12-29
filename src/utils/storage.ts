@@ -2,7 +2,7 @@ import { supabase } from '../config/supabase';
 
 export async function uploadGymMedia(
   file: File,
-  folder: 'logos' | 'members',
+  folder: 'logos' | 'members' | 'qrcodes',
   gymId: string
 ): Promise<string> {
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');

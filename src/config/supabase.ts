@@ -3,7 +3,9 @@ import { createClient } from '@supabase/supabase-js';
 export const SUPABASE_URL = "https://mzufzomtxgkmvznacpcw.supabase.co";
 export const SUPABASE_ANON_KEY = "sb_publishable_NCbdL6XvjqCFUbRMHsg2FA_-txRWoqd";
 
-export const SUPER_ADMIN_EMAIL = "admin@gymdesk.in";
+export const SUPER_ADMIN_EMAIL = "ashish@gymdesk.in";
+export const DEFAULT_RAZORPAY_499 = "https://rzp.io/rzp/rsYW7o7";
+export const DEFAULT_RAZORPAY_999 = "https://rzp.io/rzp/CRYbLUV";
 
 export function isSupabaseConfigured(): boolean {
   return (

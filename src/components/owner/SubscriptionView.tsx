@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CreditCard, ExternalLink, CheckCircle2, Clock, Star, Check, Loader2 } from 'lucide-react';
-import { supabase } from '../../config/supabase';
+import { supabase, DEFAULT_RAZORPAY_499, DEFAULT_RAZORPAY_999 } from '../../config/supabase';
 import type { Gym, PaymentRequest, PlanTier, PlatformSettings } from '../../types';
 import { StatusBadge } from '../ui/Common';
 import { useToast } from '../ui/Toast';
@@ -33,11 +33,10 @@ export function SubscriptionView({ gym }: SubscriptionViewProps) {
   const planDaysLeft = getDaysFromNow(gym.plan_ends_at);
 
   const openRazorpay = (plan: PlanTier) => {
-    const link = plan === 'basic' ? settings?.razorpay_link_499 : settings?.razorpay_link_999;
-    if (!link) {
-      showToast('Payment link is not configured yet by the admin. You can still click "I have paid" to send a request.', 'info');
-      return;
-    }
+    const link =
+      plan === 'basic'
+        ? settings?.razorpay_link_499 || DEFAULT_RAZORPAY_499
+        : settings?.razorpay_link_999 || DEFAULT_RAZORPAY_999;
     window.open(link, '_blank', 'noopener,noreferrer');
   };
 

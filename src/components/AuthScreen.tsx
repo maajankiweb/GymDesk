@@ -1,15 +1,31 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, Loader2, ShieldCheck, Smartphone, Mail, Lock, KeyRound, Phone, User, Building2, MapPin, Check } from 'lucide-react';
+import {
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Loader2,
+  ShieldCheck,
+  Smartphone,
+  Mail,
+  Lock,
+  KeyRound,
+  Phone,
+  User,
+  Building2,
+  MapPin,
+  Check,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from './ui/Toast';
 import { BrandLogo } from './ui/Common';
-import { supabase } from '../config/supabase';
+import { supabase, SUPER_ADMIN_EMAIL } from '../config/supabase';
 import type { MemberPortalData, PlanTier } from '../types';
 
 interface AuthScreenProps {
   initialMode: 'login' | 'signup';
   initialTab?: 'owner' | 'member';
   initialPlan?: PlanTier;
+  isAdminRoute?: boolean;
   onBack: () => void;
   onMemberLoginSuccess: (data: MemberPortalData, gymCode: string, phone: string) => void;
 }
@@ -18,17 +34,18 @@ export function AuthScreen({
   initialMode,
   initialTab = 'owner',
   initialPlan = 'pro',
+  isAdminRoute = false,
   onBack,
   onMemberLoginSuccess,
 }: AuthScreenProps) {
-  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
-  const [loginTab, setLoginTab] = useState<'owner' | 'member'>(initialTab);
+  const [mode, setMode] = useState<'login' | 'signup'>(isAdminRoute ? 'login' : initialMode);
+  const [loginTab, setLoginTab] = useState<'owner' | 'member'>(isAdminRoute ? 'owner' : initialTab);
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // Owner login state
-  const [email, setEmail] = useState('');
+  // Owner / Admin login state
+  const [email, setEmail] = useState(isAdminRoute ? SUPER_ADMIN_EMAIL : '');
   const [password, setPassword] = useState('');
 
   // Owner signup state
@@ -48,10 +65,14 @@ export function AuthScreen({
   const handleOwnerLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    if (isAdminRoute && email.trim().toLowerCase() !== SUPER_ADMIN_EMAIL.toLowerCase()) {
+      setError(`Super Admin login is restricted to ${SUPER_ADMIN_EMAIL}.`);
+      return;
+    }
     setSubmitting(true);
     try {
       await signInOwner(email, password);
-      showToast('Welcome back to GymDesk!', 'success');
+      showToast(isAdminRoute ? 'Welcome to Super Admin Console!' : 'Welcome back to GymDesk!', 'success');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed. Please check your credentials.');
     } finally {
@@ -139,7 +160,75 @@ export function AuthScreen({
 
       <div className="w-full max-w-md mx-auto my-8">
         <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl">
-          {mode === 'login' ? (
+          {isAdminRoute ? (
+            <>
+              <div className="text-center mb-6">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C6FF00]/15 border border-[#C6FF00]/30 text-[#C6FF00] text-[10px] font-black uppercase tracking-wider mb-3">
+                  <ShieldCheck size={13} /> Super Admin Login
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+                  GymDesk <span className="text-[#C6FF00]">/admin</span>
+                </h1>
+                <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+                  Sign in with your Super Admin credentials to manage gyms & approvals
+                </p>
+              </div>
+
+              {error && (
+                <div className="mb-4 p-3 rounded-xl bg-red-500/12 border border-red-500/30 text-red-300 text-xs leading-relaxed">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleOwnerLogin} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">Admin Email</label>
+                  <div className="relative">
+                    <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="ashish@gymdesk.in"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/50 border border-white/12 focus:border-[#C6FF00] focus:outline-none text-sm text-white placeholder:text-zinc-600"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">Password</label>
+                  <div className="relative">
+                    <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+                    <input
+                      type={showPass ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter admin password"
+                      className="w-full pl-10 pr-11 py-3 rounded-xl bg-black/50 border border-white/12 focus:border-[#C6FF00] focus:outline-none text-sm text-white placeholder:text-zinc-600"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPass((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                    >
+                      {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full py-3.5 rounded-xl bg-[#C6FF00] hover:bg-[#d4ff33] text-[#0A0A0A] font-extrabold text-sm transition-all lime-glow flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  {submitting && <Loader2 size={16} className="animate-spin" />}
+                  {submitting ? 'Signing in...' : 'Open Super Admin Console'}
+                </button>
+              </form>
+            </>
+          ) : mode === 'login' ? (
             <>
               <div className="text-center mb-6">
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight">

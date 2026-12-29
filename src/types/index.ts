@@ -41,6 +41,9 @@ export interface Gym {
   gym_code: string;
   logo_url: string | null;
   plan_prices: PlanPrices;
+  upi_id?: string | null;
+  qr_code_url?: string | null;
+  payment_note?: string | null;
   created_at: string;
 }
 
@@ -150,6 +153,9 @@ export interface MemberPortalData {
     phone: string;
     logo_url: string | null;
     plan_prices: PlanPrices;
+    upi_id?: string | null;
+    qr_code_url?: string | null;
+    payment_note?: string | null;
   };
   trainer?: {
     id: string;
@@ -185,6 +191,7 @@ export type OwnerRoute =
   | 'checkin'
   | 'trainers'
   | 'workouts'
+  | 'payment_system'
   | 'reports'
   | 'subscription'
   | 'settings';

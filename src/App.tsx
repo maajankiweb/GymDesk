@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider, useToast } from './components/ui/Toast';
@@ -16,11 +16,46 @@ function GymDeskApp() {
   const { user, gym, isSuperAdmin, loading, dbReady, dbError, checkDatabase, refreshGym, signOut } = useAuth();
   const { showToast } = useToast();
 
-  const [view, setView] = useState<'landing' | 'auth'>('landing');
+  const checkIsAdminPath = () => {
+    const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    return p === '/admin';
+  };
+
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => checkIsAdminPath());
+  const [view, setView] = useState<'landing' | 'auth'>(() => (checkIsAdminPath() ? 'auth' : 'landing'));
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [authTab, setAuthTab] = useState<'owner' | 'member'>('owner');
   const [selectedPlan, setSelectedPlan] = useState<PlanTier>('pro');
   const [checkingDb, setCheckingDb] = useState(false);
+
+  const navigatePath = (path: string) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    const admin = path.replace(/\/+$/, '').toLowerCase() === '/admin';
+    setIsAdminRoute(admin);
+    if (admin) {
+      setAuthMode('login');
+      setAuthTab('owner');
+      setView('auth');
+    }
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      const admin = checkIsAdminPath();
+      setIsAdminRoute(admin);
+      if (admin) {
+        setAuthMode('login');
+        setAuthTab('owner');
+        setView('auth');
+      } else {
+        setView('landing');
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const [memberSession, setMemberSession] = useState<MemberPortalData | null>(() => {
     try {
@@ -180,13 +215,17 @@ function GymDeskApp() {
   }
 
   // Public auth or landing page
-  if (view === 'auth') {
+  if (view === 'auth' || isAdminRoute) {
     return (
       <AuthScreen
         initialMode={authMode}
         initialTab={authTab}
         initialPlan={selectedPlan}
-        onBack={() => setView('landing')}
+        isAdminRoute={isAdminRoute}
+        onBack={() => {
+          navigatePath('/');
+          setView('landing');
+        }}
         onMemberLoginSuccess={(data) => {
           sessionStorage.setItem('gymdesk_member_portal', JSON.stringify(data));
           setMemberSession(data);
