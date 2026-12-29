@@ -169,7 +169,7 @@ export function FeesView({ gym, members, onRefresh, onShowReceipt }: FeesViewPro
                     <p className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Amount Due</p>
                     <p className="text-xl font-black text-white">{formatINR(m.fee)}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <a
                       href={buildWhatsAppUrl(m.phone, waText)}
                       target="_blank"

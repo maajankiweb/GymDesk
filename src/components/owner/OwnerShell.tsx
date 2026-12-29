@@ -248,7 +248,7 @@ export function OwnerShell({ gym }: { gym: Gym }) {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
+      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen min-w-0 overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
         {/* Mobile Top Bar */}
         <header className="lg:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between border-b border-white/8 bg-[#0A0A0A]/90 backdrop-blur-xl no-print">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -374,7 +374,7 @@ export function OwnerShell({ gym }: { gym: Gym }) {
       </div>
 
       {/* Mobile Bottom Nav */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-[#0E0E0E]/95 backdrop-blur-xl border-t border-white/10 grid grid-cols-5 no-print">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 min-h-16 pb-[env(safe-area-inset-bottom)] bg-[#0E0E0E]/95 backdrop-blur-xl border-t border-white/10 grid grid-cols-5 no-print">
         {[
           { id: 'dashboard' as OwnerRoute, label: 'Home', icon: LayoutDashboard },
           { id: 'members' as OwnerRoute, label: 'Members', icon: Users },

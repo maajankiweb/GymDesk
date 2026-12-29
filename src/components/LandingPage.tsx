@@ -139,8 +139,8 @@ export function LandingPage({ onStartTrial, onLogin }: LandingPageProps) {
     <div className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
       {/* Sticky SaaS Navbar */}
       <header className="sticky top-0 z-40 border-b border-white/8 bg-[#0A0A0A]/80 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <BrandLogo size="md" showTag />
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <BrandLogo size="sm" />
           <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-zinc-300">
             <a href="#product" className="hover:text-[#C6FF00] transition-colors">Product</a>
             <a href="#features" className="hover:text-[#C6FF00] transition-colors">Features</a>
@@ -166,9 +166,9 @@ export function LandingPage({ onStartTrial, onLogin }: LandingPageProps) {
             <button
               type="button"
               onClick={() => onStartTrial('pro')}
-              className="px-3.5 sm:px-5 py-2 rounded-xl bg-[#C6FF00] hover:bg-[#d4ff33] text-[#0A0A0A] text-xs sm:text-sm font-extrabold transition-all shadow-[0_0_24px_-6px_rgba(198,255,0,0.5)]"
+              className="px-3 sm:px-5 py-2 rounded-xl bg-[#C6FF00] hover:bg-[#d4ff33] text-[#0A0A0A] text-[11px] sm:text-sm font-extrabold whitespace-nowrap transition-all shadow-[0_0_24px_-6px_rgba(198,255,0,0.5)]"
             >
-              Start Free Trial
+              Free Trial
             </button>
           </div>
         </div>

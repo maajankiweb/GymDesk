@@ -380,7 +380,7 @@ export function SuperAdminPanel() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
+      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen min-w-0 overflow-x-hidden">
         {/* Top Header Bar */}
         <header className="sticky top-0 z-30 border-b border-white/8 bg-[#0A0A0A]/95 backdrop-blur-xl">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -526,11 +526,11 @@ export function SuperAdminPanel() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-6 gap-3 sm:gap-5 items-end pt-2">
+                  <div className="grid grid-cols-6 gap-1.5 sm:gap-5 items-end pt-2">
                     {mrrBars.map((bar, idx) => (
-                      <div key={bar.key} className="flex flex-col items-center gap-2">
-                        <span className="text-[11px] font-medium text-zinc-400">{formatINR(bar.value)}</span>
-                        <div className="w-full max-w-[52px] h-36 rounded-xl bg-black/50 border border-white/5 flex items-end overflow-hidden p-0.5">
+                      <div key={bar.key} className="flex flex-col items-center gap-1.5 sm:gap-2">
+                        <span className="text-[10px] sm:text-[11px] font-medium text-zinc-400 truncate max-w-full">{formatINR(bar.value)}</span>
+                        <div className="w-full max-w-[48px] h-32 sm:h-36 rounded-xl bg-black/50 border border-white/5 flex items-end overflow-hidden p-0.5">
                           <div
                             className={`w-full rounded-lg transition-all duration-700 ${
                               idx === mrrBars.length - 1 ? 'bg-[#C6FF00]' : 'bg-[#C6FF00]/55'
@@ -538,7 +538,7 @@ export function SuperAdminPanel() {
                             style={{ height: `${bar.pct}%` }}
                           />
                         </div>
-                        <span className="text-[11px] font-medium text-zinc-400">{bar.label}</span>
+                        <span className="text-[10px] sm:text-[11px] font-medium text-zinc-400">{bar.label}</span>
                       </div>
                     ))}
                   </div>
