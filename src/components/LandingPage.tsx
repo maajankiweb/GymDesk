@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   Sparkles,
   Lock,
+  Download,
 } from 'lucide-react';
 import { BrandLogo, AnimatedCounter } from './ui/Common';
 import { PWAInstallButton } from './ui/PWAInstallButton';
@@ -144,7 +145,7 @@ export function LandingPage({ onStartTrial, onLogin }: LandingPageProps) {
             <a href="#product" className="hover:text-[#C6FF00] transition-colors">Product</a>
             <a href="#features" className="hover:text-[#C6FF00] transition-colors">Features</a>
             <a href="#pricing" className="hover:text-[#C6FF00] transition-colors">Pricing</a>
-            <a href="#compare" className="hover:text-[#C6FF00] transition-colors">Why GymDesk</a>
+            <a href="#download-app" className="hover:text-[#C6FF00] transition-colors">Android App</a>
             <a href="#faq" className="hover:text-[#C6FF00] transition-colors">FAQ</a>
           </nav>
           <div className="flex items-center gap-2 sm:gap-2.5">
@@ -765,6 +766,88 @@ export function LandingPage({ onStartTrial, onLogin }: LandingPageProps) {
         </div>
       </section>
 
+      {/* Android APK Download Section */}
+      <section id="download-app" className="py-20 max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="glass-card rounded-3xl p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center border border-[#C6FF00]/20">
+          {/* Left: Info + Direct APK Download Button */}
+          <div className="lg:col-span-7 space-y-5">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C6FF00]/12 border border-[#C6FF00]/30 text-[#C6FF00] text-xs font-bold">
+              <Smartphone size={14} /> ANDROID APK • v1.0 (4.8 MB)
+            </span>
+            <h2 className="font-display text-4xl sm:text-5xl font-extrabold uppercase tracking-tight leading-none">
+              Download <span className="text-[#C6FF00]">GymDesk</span> Android App
+            </h2>
+            <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-xl">
+              Manage members, send WhatsApp fee reminders, collect UPI payments, and run the Check-in Desk kiosk right from your Android phone — fast, full-screen, and synced with your cloud data.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              {[
+                { step: '1', title: 'Download APK', desc: 'Tap the button below (4.8 MB).' },
+                { step: '2', title: 'Allow Install', desc: 'Permit installs from your browser.' },
+                { step: '3', title: 'Open & Login', desc: 'Sign in as Owner or Member.' },
+              ].map((s) => (
+                <div key={s.step} className="rounded-2xl bg-black/45 border border-white/8 p-3.5">
+                  <span className="inline-flex w-6 h-6 rounded-lg bg-[#C6FF00] text-[#0A0A0A] text-xs font-black items-center justify-center mb-2">
+                    {s.step}
+                  </span>
+                  <p className="text-xs font-bold text-white">{s.title}</p>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">{s.desc}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+              <a
+                href="/GymDesk.apk"
+                download="GymDesk.apk"
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-[#C6FF00] hover:bg-[#d4ff33] text-[#0A0A0A] font-extrabold text-sm sm:text-base lime-glow transition-all"
+              >
+                <Download size={18} strokeWidth={2.6} />
+                Download GymDesk.apk
+              </a>
+              <PWAInstallButton />
+            </div>
+            <p className="text-[11px] text-zinc-500">
+              Works on Android 8.0+ • Same Supabase cloud data as the web app
+            </p>
+          </div>
+
+          {/* Right: Android Phone Preview Card */}
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="w-64 rounded-[2.5rem] p-3 bg-[#161616] border-2 border-white/15 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.9)]">
+              <div className="rounded-[2rem] bg-[#0A0A0A] border border-white/10 p-6 text-center space-y-4">
+                <div className="w-16 h-1.5 rounded-full bg-white/10 mx-auto" />
+                <img
+                  src="/icon.svg"
+                  alt="GymDesk App Icon"
+                  className="w-24 h-24 mx-auto rounded-3xl shadow-[0_0_40px_-8px_rgba(198,255,0,0.5)]"
+                />
+                <div>
+                  <p className="text-xl font-black text-white">
+                    Gym<span className="text-[#C6FF00]">Desk</span>
+                  </p>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">Gym Management App</p>
+                </div>
+                <div className="space-y-2 pt-2 text-left">
+                  {[
+                    'Instant Owner Dashboard',
+                    'Member Pass & Days Ring',
+                    'WhatsApp Fee Reminders',
+                    'Full-Screen Check-in Kiosk',
+                  ].map((item) => (
+                    <div key={item} className="flex items-center gap-2 text-[11px] text-zinc-200 bg-white/[0.03] border border-white/6 px-3 py-2 rounded-xl">
+                      <Check size={13} className="text-[#C6FF00] shrink-0" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Final SaaS CTA Banner */}
       <section className="py-16 sm:py-20 max-w-6xl mx-auto px-4 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#C6FF00]/18 via-[#141414] to-[#0E0E0E] border border-[#C6FF00]/35 p-8 sm:p-14 text-center">
@@ -826,7 +909,7 @@ export function LandingPage({ onStartTrial, onLogin }: LandingPageProps) {
                 <li><a href="#features" className="hover:text-[#C6FF00] transition-colors">Features</a></li>
                 <li><a href="#product" className="hover:text-[#C6FF00] transition-colors">Interactive Tour</a></li>
                 <li><a href="#pricing" className="hover:text-[#C6FF00] transition-colors">Pricing</a></li>
-                <li><a href="#compare" className="hover:text-[#C6FF00] transition-colors">Compare</a></li>
+                <li><a href="#download-app" className="hover:text-[#C6FF00] transition-colors">Android APK</a></li>
                 <li><a href="#faq" className="hover:text-[#C6FF00] transition-colors">FAQ</a></li>
               </ul>
             </div>
