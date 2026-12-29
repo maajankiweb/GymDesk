@@ -23,9 +23,10 @@ import type { MemberPortalData, PlanTier } from '../types';
 
 interface AuthScreenProps {
   initialMode: 'login' | 'signup';
-  initialTab?: 'owner' | 'member';
+  initialTab?: 'owner' | 'member' | 'admin';
   initialPlan?: PlanTier;
   isAdminRoute?: boolean;
+  isNativeApp?: boolean;
   onBack: () => void;
   onMemberLoginSuccess: (data: MemberPortalData, gymCode: string, phone: string) => void;
 }
@@ -35,11 +36,12 @@ export function AuthScreen({
   initialTab = 'owner',
   initialPlan = 'pro',
   isAdminRoute = false,
+  isNativeApp = false,
   onBack,
   onMemberLoginSuccess,
 }: AuthScreenProps) {
   const [mode, setMode] = useState<'login' | 'signup'>(isAdminRoute ? 'login' : initialMode);
-  const [loginTab, setLoginTab] = useState<'owner' | 'member'>(isAdminRoute ? 'owner' : initialTab);
+  const [loginTab, setLoginTab] = useState<'owner' | 'member' | 'admin'>(isAdminRoute ? 'admin' : initialTab);
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -65,14 +67,15 @@ export function AuthScreen({
   const handleOwnerLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (isAdminRoute && email.trim().toLowerCase() !== SUPER_ADMIN_EMAIL.toLowerCase()) {
+    const isAdminAttempt = isAdminRoute || loginTab === 'admin';
+    if (isAdminAttempt && email.trim().toLowerCase() !== SUPER_ADMIN_EMAIL.toLowerCase()) {
       setError(`Super Admin login is restricted to ${SUPER_ADMIN_EMAIL}.`);
       return;
     }
     setSubmitting(true);
     try {
       await signInOwner(email, password);
-      showToast(isAdminRoute ? 'Welcome to Super Admin Console!' : 'Welcome back to GymDesk!', 'success');
+      showToast(isAdminAttempt ? 'Welcome to Super Admin Console!' : 'Welcome back to GymDesk!', 'success');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed. Please check your credentials.');
     } finally {
@@ -148,13 +151,17 @@ export function AuthScreen({
   return (
     <div className="min-h-screen bg-[#0A0A0A] bg-grid-pattern flex flex-col justify-between p-4 sm:p-6">
       <div className="max-w-5xl w-full mx-auto flex items-center justify-between">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition-colors"
-        >
-          <ArrowLeft size={16} /> Back to Home
-        </button>
+        {isNativeApp ? (
+          <div className="w-1" />
+        ) : (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-white transition-colors"
+          >
+            <ArrowLeft size={16} /> Back to Home
+          </button>
+        )}
         <BrandLogo size="sm" />
       </div>
 
@@ -239,30 +246,51 @@ export function AuthScreen({
                 </p>
               </div>
 
-              {/* 2 Tabs: Gym Owner / Member */}
-              <div className="grid grid-cols-2 p-1 rounded-2xl bg-black/50 border border-white/8 mb-6">
+              {/* Tabs: Gym Owner / Member / (Super Admin in APK) */}
+              <div className={`grid ${isNativeApp ? 'grid-cols-3' : 'grid-cols-2'} p-1 rounded-2xl bg-black/50 border border-white/8 mb-6 gap-1`}>
                 <button
                   type="button"
-                  onClick={() => { setLoginTab('owner'); setError(''); }}
-                  className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                  onClick={() => {
+                    setLoginTab('owner');
+                    if (email === SUPER_ADMIN_EMAIL) setEmail('');
+                    setError('');
+                  }}
+                  className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
                     loginTab === 'owner'
                       ? 'bg-[#C6FF00] text-[#0A0A0A]'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <ShieldCheck size={15} /> Gym Owner
+                  <ShieldCheck size={14} /> Owner
                 </button>
                 <button
                   type="button"
                   onClick={() => { setLoginTab('member'); setError(''); }}
-                  className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                  className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
                     loginTab === 'member'
                       ? 'bg-[#C6FF00] text-[#0A0A0A]'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <Smartphone size={15} /> Member
+                  <Smartphone size={14} /> Member
                 </button>
+                {isNativeApp && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginTab('admin');
+                      setEmail(SUPER_ADMIN_EMAIL);
+                      setError('');
+                    }}
+                    className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
+                      loginTab === 'admin'
+                        ? 'bg-[#C6FF00] text-[#0A0A0A]'
+                        : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    <Lock size={13} /> Admin
+                  </button>
+                )}
               </div>
 
               {error && (
@@ -271,10 +299,12 @@ export function AuthScreen({
                 </div>
               )}
 
-              {loginTab === 'owner' ? (
+              {loginTab === 'owner' || loginTab === 'admin' ? (
                 <form onSubmit={handleOwnerLogin} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-300 mb-1.5">Email Address</label>
+                    <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                      {loginTab === 'admin' ? 'Super Admin Email' : 'Email Address'}
+                    </label>
                     <div className="relative">
                       <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
                       <input
@@ -282,7 +312,7 @@ export function AuthScreen({
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="you@yourgym.com"
+                        placeholder={loginTab === 'admin' ? SUPER_ADMIN_EMAIL : 'you@yourgym.com'}
                         className="w-full pl-10 pr-4 py-3 rounded-xl bg-black/50 border border-white/12 focus:border-[#C6FF00] focus:outline-none text-sm text-white placeholder:text-zinc-600"
                       />
                     </div>
@@ -316,19 +346,25 @@ export function AuthScreen({
                     className="w-full py-3.5 rounded-xl bg-[#C6FF00] hover:bg-[#d4ff33] text-[#0A0A0A] font-extrabold text-sm transition-all lime-glow flex items-center justify-center gap-2 disabled:opacity-60"
                   >
                     {submitting && <Loader2 size={16} className="animate-spin" />}
-                    {submitting ? 'Signing in...' : 'Sign In to Dashboard'}
+                    {submitting
+                      ? 'Signing in...'
+                      : loginTab === 'admin'
+                      ? 'Open Super Admin Console'
+                      : 'Sign In to Dashboard'}
                   </button>
 
-                  <p className="text-center text-xs text-zinc-400 pt-2">
-                    New gym owner?{' '}
-                    <button
-                      type="button"
-                      onClick={() => { setMode('signup'); setError(''); }}
-                      className="text-[#C6FF00] font-bold hover:underline"
-                    >
-                      Start 14-Day Free Trial
-                    </button>
-                  </p>
+                  {loginTab === 'owner' && (
+                    <p className="text-center text-xs text-zinc-400 pt-2">
+                      New gym owner?{' '}
+                      <button
+                        type="button"
+                        onClick={() => { setMode('signup'); setError(''); }}
+                        className="text-[#C6FF00] font-bold hover:underline"
+                      >
+                        Start 14-Day Free Trial
+                      </button>
+                    </p>
+                  )}
                 </form>
               ) : (
                 <form onSubmit={handleMemberLogin} className="space-y-4">

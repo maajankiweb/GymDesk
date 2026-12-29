@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { Loader2 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider, useToast } from './components/ui/Toast';
@@ -16,13 +17,17 @@ function GymDeskApp() {
   const { user, gym, isSuperAdmin, loading, dbReady, dbError, checkDatabase, refreshGym, signOut } = useAuth();
   const { showToast } = useToast();
 
+  const isNativeApp = Capacitor.isNativePlatform();
+
   const checkIsAdminPath = () => {
     const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
     return p === '/admin';
   };
 
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => checkIsAdminPath());
-  const [view, setView] = useState<'landing' | 'auth'>(() => (checkIsAdminPath() ? 'auth' : 'landing'));
+  const [view, setView] = useState<'landing' | 'auth'>(() =>
+    isNativeApp || checkIsAdminPath() ? 'auth' : 'landing'
+  );
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [authTab, setAuthTab] = useState<'owner' | 'member'>('owner');
   const [selectedPlan, setSelectedPlan] = useState<PlanTier>('pro');
@@ -142,7 +147,7 @@ function GymDeskApp() {
         onLogout={() => {
           sessionStorage.removeItem('gymdesk_member_portal');
           setMemberSession(null);
-          setView('landing');
+          setView(isNativeApp ? 'auth' : 'landing');
         }}
       />
     );
@@ -214,15 +219,17 @@ function GymDeskApp() {
     );
   }
 
-  // Public auth or landing page
-  if (view === 'auth' || isAdminRoute) {
+  // Public auth or landing page (APK always opens directly on Login)
+  if (view === 'auth' || isAdminRoute || isNativeApp) {
     return (
       <AuthScreen
         initialMode={authMode}
         initialTab={authTab}
         initialPlan={selectedPlan}
         isAdminRoute={isAdminRoute}
+        isNativeApp={isNativeApp}
         onBack={() => {
+          if (isNativeApp) return;
           navigatePath('/');
           setView('landing');
         }}
