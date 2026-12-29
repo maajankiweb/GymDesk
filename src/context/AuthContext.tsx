@@ -208,12 +208,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const trialEnds = new Date();
     trialEnds.setDate(trialEnds.getDate() + 14);
 
-    // Try up to 3 times in the rare case of a gym_code collision
+    // Try up to 5 times in the rare case of a gym_code collision
     let createdGym: Gym | null = null;
     let lastError = '';
 
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const code = generateGymCode();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const code = generateGymCode(payload.gym_name);
       const { data: gymRow, error: gymError } = await supabase
         .from('gyms')
         .insert({

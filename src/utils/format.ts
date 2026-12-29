@@ -70,13 +70,15 @@ export function buildWhatsAppUrl(phone: string, message: string): string {
   return `https://wa.me/91${clean}?text=${encodeURIComponent(message)}`;
 }
 
-export function generateGymCode(): string {
+export function generateGymCode(gymName?: string): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
+  const letters = (gymName || '').replace(/[^a-zA-Z]/g, '').toUpperCase();
+  const prefix = letters.length >= 3 ? letters.slice(0, 3) : letters;
+  let code = prefix;
+  while (code.length < 6) {
     code += chars[Math.floor(Math.random() * chars.length)];
   }
-  return code;
+  return code.slice(0, 6);
 }
 
 export function generateReceiptNo(): string {

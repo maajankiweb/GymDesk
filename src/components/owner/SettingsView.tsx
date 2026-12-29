@@ -224,10 +224,14 @@ export function SettingsView({ gym, workoutPlans, onGymUpdated, onRefreshAll }: 
     if (!window.confirm('Clear all demo records? Your real members and payments will NOT be touched.')) return;
     setClearingDemo(true);
     try {
-      await supabase.from('attendance').delete().eq('gym_id', gym.id).eq('is_demo', true);
-      await supabase.from('payments').delete().eq('gym_id', gym.id).eq('is_demo', true);
-      await supabase.from('members').delete().eq('gym_id', gym.id).eq('is_demo', true);
-      await supabase.from('trainers').delete().eq('gym_id', gym.id).eq('is_demo', true);
+      const d1 = await supabase.from('attendance').delete().eq('gym_id', gym.id).eq('is_demo', true);
+      if (d1.error) throw d1.error;
+      const d2 = await supabase.from('payments').delete().eq('gym_id', gym.id).eq('is_demo', true);
+      if (d2.error) throw d2.error;
+      const d3 = await supabase.from('members').delete().eq('gym_id', gym.id).eq('is_demo', true);
+      if (d3.error) throw d3.error;
+      const d4 = await supabase.from('trainers').delete().eq('gym_id', gym.id).eq('is_demo', true);
+      if (d4.error) throw d4.error;
       showToast('Demo data cleared cleanly!', 'info');
       await onRefreshAll();
     } catch (err) {

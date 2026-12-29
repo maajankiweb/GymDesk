@@ -4,6 +4,7 @@ import { supabase } from '../../config/supabase';
 import type { Gym, Member } from '../../types';
 import { MemberAvatar } from '../ui/Common';
 import { cleanIndianPhone, formatINR, getDaysRemaining } from '../../utils/format';
+import { useToast } from '../ui/Toast';
 
 interface CheckInDeskProps {
   gym: Gym;
@@ -24,6 +25,7 @@ export function CheckInDesk({ gym, members, onRefresh, onExit }: CheckInDeskProp
   const [checking, setChecking] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const { showToast } = useToast();
 
   const resetSoon = () => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
@@ -84,11 +86,16 @@ export function CheckInDesk({ gym, members, onRefresh, onExit }: CheckInDeskProp
     const days = getDaysRemaining(found.expiry_date);
     if (days >= 0) {
       // Save attendance check-in
-      await supabase.from('attendance').insert({
+      const { error: attError } = await supabase.from('attendance').insert({
         gym_id: gym.id,
         member_id: found.id,
         checked_in_at: new Date().toISOString(),
       });
+      if (attError) {
+        showToast(`Could not save check-in: ${attError.message}`, 'error');
+        setChecking(false);
+        return;
+      }
       setResult({ type: 'welcome', member: found, daysLeft: days });
       onRefresh();
     } else {

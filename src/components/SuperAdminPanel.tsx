@@ -44,6 +44,13 @@ export function SuperAdminPanel() {
   const { signOut, user } = useAuth();
   const { showToast } = useToast();
 
+  const handleSignOut = async () => {
+    await signOut();
+    window.history.pushState({}, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    document.title = 'GymDesk — Run Your Gym on Autopilot';
+  };
+
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
@@ -364,7 +371,7 @@ export function SuperAdminPanel() {
           </div>
           <button
             type="button"
-            onClick={signOut}
+            onClick={handleSignOut}
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/[0.05] hover:bg-red-500/15 hover:text-red-400 text-xs font-bold text-zinc-300 transition-colors"
           >
             <LogOut size={15} /> Sign Out
@@ -409,7 +416,7 @@ export function SuperAdminPanel() {
               </button>
               <button
                 type="button"
-                onClick={signOut}
+                onClick={handleSignOut}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-red-500/15 border border-white/10 hover:border-red-500/30 text-xs font-semibold text-zinc-200 hover:text-red-400 transition-colors"
               >
                 <LogOut size={14} />
@@ -451,7 +458,7 @@ export function SuperAdminPanel() {
             </div>
             <button
               type="button"
-              onClick={signOut}
+              onClick={handleSignOut}
               className="w-full py-3.5 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 font-bold text-sm flex items-center justify-center gap-2"
             >
               <LogOut size={16} /> Sign Out

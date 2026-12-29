@@ -101,7 +101,7 @@ function GymDeskApp() {
         plan: 'pro',
         status: 'trial',
         trial_ends_at: trialEnds.toISOString(),
-        gym_code: generateGymCode(),
+        gym_code: generateGymCode(setupGymName),
         plan_prices: getSafePlanPrices(),
       });
       if (error) throw error;

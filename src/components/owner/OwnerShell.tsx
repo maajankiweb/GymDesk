@@ -14,6 +14,7 @@ import {
   Loader2,
   Menu,
   X,
+  Copy,
 } from 'lucide-react';
 import { supabase } from '../../config/supabase';
 import { useAuth } from '../../context/AuthContext';
@@ -46,8 +47,35 @@ const NAV_ITEMS: Array<{ id: OwnerRoute; label: string; icon: React.ComponentTyp
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
+const ROUTE_PATHS: Record<OwnerRoute, string> = {
+  dashboard: '/owner',
+  members: '/owner/members',
+  fees: '/owner/fees',
+  checkin: '/owner/checkin',
+  trainers: '/owner/trainers',
+  workouts: '/owner/workouts',
+  payment_system: '/owner/payment-system',
+  reports: '/owner/reports',
+  subscription: '/owner/subscription',
+  settings: '/owner/settings',
+};
+
+function getRouteFromPath(pathname: string): OwnerRoute {
+  const clean = pathname.replace(/\/+$/, '').toLowerCase();
+  if (clean === '/owner/members' || clean === '/members' || clean === '/member') return 'members';
+  if (clean === '/owner/fees' || clean === '/fees') return 'fees';
+  if (clean === '/owner/checkin' || clean === '/checkin') return 'checkin';
+  if (clean === '/owner/trainers' || clean === '/trainers') return 'trainers';
+  if (clean === '/owner/workouts' || clean === '/workouts') return 'workouts';
+  if (clean === '/owner/payment-system' || clean === '/payment-system') return 'payment_system';
+  if (clean === '/owner/reports' || clean === '/reports') return 'reports';
+  if (clean === '/owner/subscription' || clean === '/subscription') return 'subscription';
+  if (clean === '/owner/settings' || clean === '/settings') return 'settings';
+  return 'dashboard';
+}
+
 export function OwnerShell({ gym }: { gym: Gym }) {
-  const [route, setRoute] = useState<OwnerRoute>('dashboard');
+  const [route, setRouteState] = useState<OwnerRoute>(() => getRouteFromPath(window.location.pathname));
   const [members, setMembers] = useState<Member[]>([]);
   const [trainers, setTrainers] = useState<Trainer[]>([]);
   const [workoutPlans, setWorkoutPlans] = useState<WorkoutPlan[]>([]);
@@ -55,6 +83,34 @@ export function OwnerShell({ gym }: { gym: Gym }) {
   const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+
+  const setRoute = useCallback((next: OwnerRoute) => {
+    setRouteState(next);
+    const nextPath = ROUTE_PATHS[next];
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+  }, []);
+
+  // Ensure URL always starts with /owner on mount & handle browser back/forward
+  useEffect(() => {
+    const initialPath = ROUTE_PATHS[route];
+    if (window.location.pathname !== initialPath) {
+      window.history.replaceState({}, '', initialPath);
+    }
+
+    const onPopState = () => {
+      setRouteState(getRouteFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Show the actual Gym Name + current page in browser tab title
+  useEffect(() => {
+    const label = NAV_ITEMS.find((i) => i.id === route)?.label || 'Dashboard';
+    document.title = `${gym.gym_name} — ${label}`;
+  }, [gym.gym_name, route]);
 
   const [receiptState, setReceiptState] = useState<{ open: boolean; member: Member | null; payment: Payment | null }>({
     open: false,
@@ -117,7 +173,37 @@ export function OwnerShell({ gym }: { gym: Gym }) {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-white/8 bg-[#0D0D0D] z-30 no-print">
         <div className="p-5 border-b border-white/8">
-          <BrandLogo size="md" showTag />
+          <div className="flex items-center gap-3 min-w-0">
+            {gym.logo_url ? (
+              <img
+                src={gym.logo_url}
+                alt={gym.gym_name}
+                className="w-10 h-10 rounded-xl object-cover border border-white/15 shrink-0"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-[#C6FF00] text-[#0A0A0A] font-black text-lg flex items-center justify-center shrink-0 shadow-[0_0_20px_-4px_rgba(198,255,0,0.45)]">
+                {gym.gym_name.slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-sm font-black text-white truncate leading-tight">{gym.gym_name}</p>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(gym.gym_code);
+                    showToast(`Gym Code ${gym.gym_code} copied!`, 'success');
+                  } catch {
+                    showToast(`Gym Code: ${gym.gym_code}`, 'info');
+                  }
+                }}
+                className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-[#C6FF00] hover:underline uppercase tracking-wider mt-0.5"
+                title="Copy Gym Code for Member App login"
+              >
+                Code: {gym.gym_code} <Copy size={10} />
+              </button>
+            </div>
+          </div>
         </div>
 
         <nav className="flex-1 p-3.5 space-y-1 overflow-y-auto">
@@ -149,7 +235,11 @@ export function OwnerShell({ gym }: { gym: Gym }) {
           </div>
           <button
             type="button"
-            onClick={signOut}
+            onClick={async () => {
+              await signOut();
+              window.history.pushState({}, '', '/');
+              document.title = 'GymDesk — Run Your Gym on Autopilot';
+            }}
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/5 hover:bg-red-500/15 hover:text-red-400 text-xs font-bold text-zinc-300 transition-colors"
           >
             <LogOut size={15} /> Sign Out
@@ -161,7 +251,16 @@ export function OwnerShell({ gym }: { gym: Gym }) {
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
         {/* Mobile Top Bar */}
         <header className="lg:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between border-b border-white/8 bg-[#0A0A0A]/90 backdrop-blur-xl no-print">
-          <BrandLogo size="sm" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            {gym.logo_url ? (
+              <img src={gym.logo_url} alt={gym.gym_name} className="w-8 h-8 rounded-lg object-cover border border-white/15 shrink-0" />
+            ) : (
+              <div className="w-8 h-8 rounded-lg bg-[#C6FF00] text-[#0A0A0A] font-black text-sm flex items-center justify-center shrink-0">
+                {gym.gym_name.slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <span className="text-sm font-black text-white truncate">{gym.gym_name}</span>
+          </div>
           <div className="flex items-center gap-2">
             <PWAInstallButton compact />
             <button
@@ -197,7 +296,11 @@ export function OwnerShell({ gym }: { gym: Gym }) {
             </div>
             <button
               type="button"
-              onClick={signOut}
+              onClick={async () => {
+                await signOut();
+                window.history.pushState({}, '', '/');
+                document.title = 'GymDesk — Run Your Gym on Autopilot';
+              }}
               className="w-full py-3.5 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 font-bold text-sm flex items-center justify-center gap-2"
             >
               <LogOut size={16} /> Sign Out ({gym.owner_name})
