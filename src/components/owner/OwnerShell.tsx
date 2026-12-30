@@ -248,7 +248,7 @@ export function OwnerShell({ gym }: { gym: Gym }) {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen min-w-0 overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen min-w-0 overflow-x-clip pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
         {/* Mobile Top Bar */}
         <header className="lg:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between border-b border-white/8 bg-[#0A0A0A]/90 backdrop-blur-xl no-print">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -276,7 +276,7 @@ export function OwnerShell({ gym }: { gym: Gym }) {
 
         {/* Mobile More Drawer */}
         {moreMenuOpen && (
-          <div className="lg:hidden fixed inset-0 top-14 z-40 bg-[#0A0A0A]/98 backdrop-blur-xl p-5 flex flex-col justify-between no-print">
+          <div className="lg:hidden fixed inset-0 top-14 z-40 bg-[#0A0A0A]/98 backdrop-blur-xl p-5 flex flex-col justify-between gap-4 overflow-y-auto no-print">
             <div className="grid grid-cols-2 gap-3">
               {NAV_ITEMS.map((item) => (
                 <button
