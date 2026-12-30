@@ -15,7 +15,7 @@
     color: #FFFFFF;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -24,8 +24,7 @@
     color: #FFFFFF;
     min-height: 100vh;
     min-height: 100dvh;
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
+    overflow-x: clip;
   }
 
   button, a {

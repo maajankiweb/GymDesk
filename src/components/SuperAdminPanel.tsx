@@ -380,7 +380,7 @@ export function SuperAdminPanel() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen min-w-0 overflow-x-hidden">
+      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen min-w-0 overflow-x-clip">
         {/* Top Header Bar */}
         <header className="sticky top-0 z-30 border-b border-white/8 bg-[#0A0A0A]/95 backdrop-blur-xl">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
